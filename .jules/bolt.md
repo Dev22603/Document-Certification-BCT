@@ -1,0 +1,3 @@
+## 2024-05-19 - Solidity Loop Optimization
+**Learning:** In Solidity contracts (e.g., ERC721 extensions), calling state-reading functions like `_tokenIds.current()` inside an O(N) loop is extremely gas-inefficient due to repeated `SLOAD` operations. Additionally, redundant mapping lookups and function call overheads inside loops significantly degrade performance.
+**Action:** When iterating over a collection in Solidity, always cache state variables (like collection size) in memory before the loop. Use `storage` pointers for repeated struct access and inline simple checks to minimize mapping reads and function calls.
