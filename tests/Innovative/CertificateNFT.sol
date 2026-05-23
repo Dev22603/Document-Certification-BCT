@@ -8,6 +8,7 @@ import "@openzeppelin/contracts/utils/Counters.sol";
 contract CertificateNFT is ERC721, Ownable {
     using Counters for Counters.Counter;
     Counters.Counter private _tokenIds;
+    uint private _revokedCount; // ⚡ Bolt: Cache revoked certificates count to avoid O(N) loops
 
     struct Cert {
         string studentName;
@@ -75,6 +76,7 @@ contract CertificateNFT is ERC721, Ownable {
         require(certificates[certId].valid, "Certificate already revoked");
         certificates[certId].valid = false;
         revocationReason[certId] = reason;
+        _revokedCount++;
 
         emit CertificateRevoked(certId, reason);
     }
@@ -108,12 +110,6 @@ contract CertificateNFT is ERC721, Ownable {
 
     // Analytics: Get total number of revoked certificates
     function revokedCertificates() public view returns (uint) {
-        uint revokedCount = 0;
-        for (uint i = 1; i <= _tokenIds.current(); i++) {
-            if (!certificates[i].valid) {
-                revokedCount++;
-            }
-        }
-        return revokedCount;
+        return _revokedCount;
     }
 }
