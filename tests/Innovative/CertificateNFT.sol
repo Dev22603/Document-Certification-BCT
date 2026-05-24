@@ -96,10 +96,15 @@ contract CertificateNFT is ERC721, Ownable {
     }
 
     // Analytics: Get total number of valid certificates
+    // ⚡ Bolt Optimization: Cached _tokenIds.current() and block.timestamp outside the loop.
+    // Also replaced repeated mapping lookups with a single storage reference, and inlined isExpired() check to reduce gas overhead.
     function validCertificates() public view returns (uint) {
         uint validCount = 0;
-        for (uint i = 1; i <= _tokenIds.current(); i++) {
-            if (certificates[i].valid && !isExpired(i)) {
+        uint total = _tokenIds.current();
+        uint currentTimestamp = block.timestamp;
+        for (uint i = 1; i <= total; i++) {
+            Cert storage cert = certificates[i];
+            if (cert.valid && currentTimestamp <= cert.expiryDate) {
                 validCount++;
             }
         }
