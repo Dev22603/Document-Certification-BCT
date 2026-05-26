@@ -1,0 +1,3 @@
+## 2025-01-20 - Unbounded O(N) Loops in Solidity View Functions
+**Learning:** Even for `view` functions that don't consume gas when called externally, iterating over unbounded arrays or mappings (like in `revokedCertificates()`) is a critical anti-pattern. As the dataset grows, RPC nodes may timeout or hit a configured gas limit for static calls, causing the application to fail.
+**Action:** Always maintain a running counter or cache for aggregations rather than calculating them on-the-fly with O(N) loops. I should look for other loops that scale with the total number of items and replace them with O(1) state variables where possible.
