@@ -21,6 +21,7 @@ contract CertificateNFT is ERC721, Ownable {
     mapping(uint => Cert) public certificates; // Mapping of token ID to certificate
     mapping(address => bool) public authorizedIssuers; // Institutions authorized to issue certificates
     mapping(uint => string) public revocationReason; // Reason for revocation
+    uint public revokedCount; // ⚡ Bolt: Track revoked certificates for O(1) analytics
 
     event CertificateIssued(uint tokenId, address recipient, string studentName, string courseName, uint issueDate, uint expiryDate);
     event CertificateRevoked(uint tokenId, string reason);
@@ -75,6 +76,7 @@ contract CertificateNFT is ERC721, Ownable {
         require(certificates[certId].valid, "Certificate already revoked");
         certificates[certId].valid = false;
         revocationReason[certId] = reason;
+        revokedCount++; // ⚡ Bolt: Maintain O(1) count instead of O(N) calculation later
 
         emit CertificateRevoked(certId, reason);
     }
@@ -108,12 +110,7 @@ contract CertificateNFT is ERC721, Ownable {
 
     // Analytics: Get total number of revoked certificates
     function revokedCertificates() public view returns (uint) {
-        uint revokedCount = 0;
-        for (uint i = 1; i <= _tokenIds.current(); i++) {
-            if (!certificates[i].valid) {
-                revokedCount++;
-            }
-        }
+        // ⚡ Bolt: Return O(1) cached count
         return revokedCount;
     }
 }

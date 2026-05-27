@@ -1,0 +1,3 @@
+## 2024-06-25 - O(1) State Tracking Over O(N) Iteration in Analytics
+**Learning:** Returning analytics calculations (like count of revoked certificates) using O(N) loops over all tokens creates unbounded gas cost for external consumers of the data. Caching this in a state variable `revokedCount` makes the reads O(1), and marginally increases the cost of state changes (`revokeCertificate`).
+**Action:** When creating analytic queries that sum or count values across dynamic mappings or arrays, pre-calculate the result in a state variable when modifications occur rather than computing it on the fly.
