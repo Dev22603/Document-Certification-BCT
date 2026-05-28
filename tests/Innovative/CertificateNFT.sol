@@ -9,6 +9,9 @@ contract CertificateNFT is ERC721, Ownable {
     using Counters for Counters.Counter;
     Counters.Counter private _tokenIds;
 
+    // Bolt Optimization: Cache the revoked count to avoid O(N) loop
+    uint256 private _revokedCount;
+
     struct Cert {
         string studentName;
         string courseName;
@@ -76,6 +79,9 @@ contract CertificateNFT is ERC721, Ownable {
         certificates[certId].valid = false;
         revocationReason[certId] = reason;
 
+        // Bolt Optimization: Increment cache
+        _revokedCount++;
+
         emit CertificateRevoked(certId, reason);
     }
 
@@ -108,12 +114,7 @@ contract CertificateNFT is ERC721, Ownable {
 
     // Analytics: Get total number of revoked certificates
     function revokedCertificates() public view returns (uint) {
-        uint revokedCount = 0;
-        for (uint i = 1; i <= _tokenIds.current(); i++) {
-            if (!certificates[i].valid) {
-                revokedCount++;
-            }
-        }
-        return revokedCount;
+        // Bolt Optimization: O(1) lookup instead of O(N) loop
+        return _revokedCount;
     }
 }
