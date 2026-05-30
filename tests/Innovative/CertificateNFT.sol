@@ -39,11 +39,13 @@ contract CertificateNFT is ERC721, Ownable {
     }
 
     // Function to issue a certificate as an NFT
+    // Bolt Optimization: Use calldata instead of memory for string parameters
+    // to save gas by avoiding copying calldata to memory since they are only read.
     function issueCertificate(
         address recipient,
-        string memory studentName,
-        string memory courseName,
-        string memory metadata,
+        string calldata studentName,
+        string calldata courseName,
+        string calldata metadata,
         uint expiryDate
     ) public onlyAuthorized returns (uint) {
         _tokenIds.increment();
@@ -71,7 +73,9 @@ contract CertificateNFT is ERC721, Ownable {
     }
 
     // Function to revoke a certificate with a reason
-    function revokeCertificate(uint certId, string memory reason) public onlyAuthorized {
+    // Bolt Optimization: Use calldata instead of memory for string parameter
+    // to save gas since reason is only read.
+    function revokeCertificate(uint certId, string calldata reason) public onlyAuthorized {
         require(certificates[certId].valid, "Certificate already revoked");
         certificates[certId].valid = false;
         revocationReason[certId] = reason;
