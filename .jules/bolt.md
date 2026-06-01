@@ -1,0 +1,3 @@
+## 2024-11-23 - State Variable Caching in Loops
+**Learning:** In Solidity, accessing state variables like counters (`_tokenIds.current()`) directly inside a loop condition causes an `SLOAD` operation on every iteration. This is a severe gas bottleneck (O(N) cost) that scales linearly with loop iterations.
+**Action:** Always cache state variables or struct properties used as loop boundaries into a local memory variable before the loop begins to reduce read operations to O(1) cost.
