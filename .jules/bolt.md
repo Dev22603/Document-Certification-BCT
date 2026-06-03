@@ -1,0 +1,3 @@
+## 2024-05-24 - Avoiding O(N) Analytics Loops in Solidity
+**Learning:** Returning counts via O(N) loops over all tokens (e.g., `revokedCertificates()`) is an expensive anti-pattern in Solidity that wastes massive amounts of gas as the token supply grows, and doing repeated SLOADs in a loop (e.g., calling `_tokenIds.current()`) drastically multiplies gas costs.
+**Action:** Always maintain a separate state counter (like `_revokedCount`) for real-time O(1) analytics queries instead of iterating, and aggressively cache storage variables (`totalTokens = _tokenIds.current()`) in memory outside of loops.
