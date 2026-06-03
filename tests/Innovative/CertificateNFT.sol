@@ -8,6 +8,8 @@ import "@openzeppelin/contracts/utils/Counters.sol";
 contract CertificateNFT is ERC721, Ownable {
     using Counters for Counters.Counter;
     Counters.Counter private _tokenIds;
+    // Track revoked count to replace O(N) loop with O(1) lookup
+    Counters.Counter private _revokedCount;
 
     struct Cert {
         string studentName;
@@ -76,6 +78,9 @@ contract CertificateNFT is ERC721, Ownable {
         certificates[certId].valid = false;
         revocationReason[certId] = reason;
 
+        // Track revoked certificates to save gas on analytics
+        _revokedCount.increment();
+
         emit CertificateRevoked(certId, reason);
     }
 
@@ -98,7 +103,9 @@ contract CertificateNFT is ERC721, Ownable {
     // Analytics: Get total number of valid certificates
     function validCertificates() public view returns (uint) {
         uint validCount = 0;
-        for (uint i = 1; i <= _tokenIds.current(); i++) {
+        // Cache total tokens in memory to avoid repeated SLOADs in loop, saving ~100 gas per iteration
+        uint totalTokens = _tokenIds.current();
+        for (uint i = 1; i <= totalTokens; i++) {
             if (certificates[i].valid && !isExpired(i)) {
                 validCount++;
             }
@@ -108,12 +115,7 @@ contract CertificateNFT is ERC721, Ownable {
 
     // Analytics: Get total number of revoked certificates
     function revokedCertificates() public view returns (uint) {
-        uint revokedCount = 0;
-        for (uint i = 1; i <= _tokenIds.current(); i++) {
-            if (!certificates[i].valid) {
-                revokedCount++;
-            }
-        }
-        return revokedCount;
+        // Return tracked count instead of iterating over all certificates, converting O(N) to O(1)
+        return _revokedCount.current();
     }
 }
