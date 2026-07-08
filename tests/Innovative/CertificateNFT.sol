@@ -98,7 +98,10 @@ contract CertificateNFT is ERC721, Ownable {
     // Analytics: Get total number of valid certificates
     function validCertificates() public view returns (uint) {
         uint validCount = 0;
-        for (uint i = 1; i <= _tokenIds.current(); i++) {
+        // ⚡ Bolt: Cache _tokenIds.current() into a local memory variable before the loop
+        // to avoid an O(n) SLOAD operation, saving ~100-2100 gas per iteration.
+        uint totalTokens = _tokenIds.current();
+        for (uint i = 1; i <= totalTokens; i++) {
             if (certificates[i].valid && !isExpired(i)) {
                 validCount++;
             }
@@ -109,7 +112,10 @@ contract CertificateNFT is ERC721, Ownable {
     // Analytics: Get total number of revoked certificates
     function revokedCertificates() public view returns (uint) {
         uint revokedCount = 0;
-        for (uint i = 1; i <= _tokenIds.current(); i++) {
+        // ⚡ Bolt: Cache _tokenIds.current() into a local memory variable before the loop
+        // to avoid an O(n) SLOAD operation, saving ~100-2100 gas per iteration.
+        uint totalTokens = _tokenIds.current();
+        for (uint i = 1; i <= totalTokens; i++) {
             if (!certificates[i].valid) {
                 revokedCount++;
             }
